@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CA Compliance Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--sf:#fff;--ink:#16202e;--mu:#5d6b7d;--ln:#d5dbe3;--ac:#0b5c6b;--ac2:#e3f1f3;--ok:#1b7a3d;--wn:#a15c00;--er:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f151d;--sf:#18212c;--ink:#e6ebf1;--mu:#98a5b6;--ln:#2c3846;--ac:#5cc0d1;--ac2:#14313a;--ok:#5fd08a;--wn:#f0b45a;--er:#ff8b7e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f151d;--sf:#18212c;--ink:#e6ebf1;--mu:#98a5b6;--ln:#2c3846;--ac:#5cc0d1;--ac2:#14313a;--ok:#5fd08a;--wn:#f0b45a;--er:#ff8b7e;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+header b{font-family:"IBM Plex Serif",serif;font-size:17px;margin-right:auto}
+header nav{display:flex;gap:4px}
+header nav button{background:none;border:0;color:#c9d3df;padding:6px 12px;border-radius:6px}
+header nav button.on{background:#ffffff22;color:#fff}
+header span{font-size:13px;color:#c9d3df}
+main{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:18px}
+.btn{background:var(--ac);color:var(--sf);border:0;border-radius:8px;padding:9px 16px;font-weight:500}
+.btn.g{background:none;color:var(--ac);border:1px solid var(--ln)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.kpi b{display:block;font:600 28px "IBM Plex Serif",serif}.kpi small{color:var(--mu)}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+.tbl th{font-weight:500;color:var(--mu);font-size:13px}
+.wrap{overflow-x:auto}
+input,select,textarea{background:var(--sf);border:1px solid var(--ln);border-radius:7px;padding:8px 10px;width:100%}
+label{display:block;font-size:13px;color:var(--mu);margin:12px 0 4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:9px 14px}
+.chip.on{background:var(--ac);color:var(--sf);border-color:var(--ac)}
+.bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--ok)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--ln);margin:16px 0 12px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;white-space:nowrap;color:var(--mu)}
+.tabs button.on{border-color:var(--ac);color:var(--ink);font-weight:600}
+.st{border-radius:6px;padding:4px 6px;font-size:13px;width:auto}
+.st.Verified{color:var(--ok)}.st.Pending{color:var(--wn)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--ac2);color:var(--ac)}
+.tag.m{background:#b4231820;color:var(--er)}
+#dr{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--sf);border-left:1px solid var(--ln);box-shadow:-8px 0 30px #0003;padding:20px;overflow:auto;transform:translateX(105%);transition:transform .2s;z-index:20}
+#dr.open{transform:none}
+.log{font-size:13px;color:var(--mu);border-left:2px solid var(--ln);padding-left:10px;margin:4px 0}
+.hide{display:none}
+.login{max-width:380px;margin:9vh auto}
+.note{background:var(--ac2);border-radius:8px;padding:10px 12px;font-size:14px}
+@media print{header,.noprint,#dr{display:none}}
+:root{--bg:#f1f3f9;--ink:#111a3a;--mu:#5f6a8a;--ln:#dfe3f0;--ac:#2f3fb0;--ac2:#e8ebfb;--gold:#c8962e;--sh:0 1px 2px #111a3a14,0 8px 24px #111a3a12}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f24;--sf:#131a3a;--ink:#e8ecfa;--mu:#9aa5cc;--ln:#252f5c;--ac:#8b9bff;--ac2:#1c2652;--gold:#e2b04a;--sh:0 8px 24px #0006}}
+:root[data-theme="dark"]{--bg:#0a0f24;--sf:#131a3a;--ink:#e8ecfa;--mu:#9aa5cc;--ln:#252f5c;--ac:#8b9bff;--ac2:#1c2652;--gold:#e2b04a;--sh:0 8px 24px #0006}
+body{background:radial-gradient(900px 400px at 85% -100px,var(--ac2),transparent),var(--bg)}
+body:has(.login){background:linear-gradient(135deg,#0b1238 0%,#25328f 60%,#7a5a1c 130%);min-height:100vh}
+header{background:linear-gradient(100deg,#0b1238,#25328f);border-bottom:3px solid var(--gold);padding:12px 22px;box-shadow:0 4px 18px #0b123855}
+.logo{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:9px;background:linear-gradient(135deg,#e2b04a,#b88420);color:#1a1300;font:600 17px "IBM Plex Serif",serif;font-style:normal;vertical-align:middle}
+header nav button{border-radius:20px;transition:background .15s}header nav button:hover{background:#ffffff1c}header nav button.on{background:linear-gradient(135deg,#e2b04a,#c8962e);color:#1a1300;font-weight:600}
+.card{border-radius:14px;box-shadow:var(--sh);border-color:transparent}
+.btn{background:linear-gradient(135deg,var(--ac),#5a4fd6);box-shadow:0 4px 12px #2f3fb040;border-radius:10px;transition:transform .12s,box-shadow .12s}.btn:hover{transform:translateY(-1px)}.btn.g{background:var(--sf);box-shadow:none}
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:22px 26px;border-radius:16px;color:#fff;background:linear-gradient(115deg,#0b1238,#2f3fb0 65%,#5a4fd6);box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-50px;top:-70px;width:220px;height:220px;border-radius:50%;background:#e2b04a30}
+.hero h2{font-size:26px}.hero p{margin:4px 0 0;color:#d4daf7}.hero .btn{background:linear-gradient(135deg,#e2b04a,#c8962e);color:#1a1300;font-weight:600;position:relative;z-index:1;box-shadow:0 6px 16px #0006}
+.kpi{position:relative;padding-left:78px;min-height:92px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.kpi:before{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--k1)}
+.kpi:after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--k2)}
+.kpi:nth-child(1){--k1:#e8ebfb;--k2:#2f3fb0}.kpi:nth-child(1):before{content:"📂"}
+.kpi:nth-child(2){--k1:#fff1d6;--k2:#c8962e}.kpi:nth-child(2):before{content:"📄"}
+.kpi:nth-child(3){--k1:#fde4e1;--k2:#b42318}.kpi:nth-child(3):before{content:"⏰"}
+.kpi:nth-child(4){--k1:#dcf5e6;--k2:#1b7a3d}.kpi:nth-child(4):before{content:"✅"}
+.kpi b{font-size:32px;line-height:1.1}
+.tbl tr:hover td{background:var(--ac2)}.tbl th{background:var(--ac2);color:var(--ac);font-weight:600}.tbl th:first-child{border-radius:8px 0 0 8px}.tbl th:last-child{border-radius:0 8px 8px 0}
+.chip{border-radius:12px;padding:11px 18px;font-weight:500;transition:all .15s}.chip:hover{border-color:var(--ac);transform:translateY(-1px)}.chip.on{background:linear-gradient(135deg,var(--ac),#5a4fd6);box-shadow:0 4px 12px #2f3fb040}
+.tabs{border:0;background:var(--sf);padding:5px;border-radius:14px;box-shadow:var(--sh);width:fit-content;max-width:100%}.tabs button{border:0;border-radius:10px;padding:9px 16px}.tabs button.on{background:linear-gradient(135deg,var(--ac),#5a4fd6);color:var(--sf);font-weight:600}
+.bar{height:10px;border-radius:6px}.bar i{background:linear-gradient(90deg,#1b7a3d,#4cc27a);border-radius:6px}
+.st{border:1px solid transparent;font-weight:500;padding:5px 8px;border-radius:20px}
+.st.Pending{background:#fff1d6;color:#8a5200}.st.In{background:#e8ebfb;color:#2f3fb0}.st.Document{background:#e3f2fd;color:#0b5c8a}.st.Verified{background:#dcf5e6;color:#14612f}.st.Not{background:#eceff3;color:#4a5568}
+.tag{border-radius:6px;font-weight:500}.tag.m{background:#fde4e1;color:#b42318}
+#dr{border-radius:18px 0 0 18px;border:0;box-shadow:-12px 0 40px #0b123866}
+.note{border-left:4px solid var(--gold);background:var(--ac2)}
+.login{max-width:410px;padding:34px 30px;border-radius:20px;border-top:5px solid var(--gold);box-shadow:0 24px 60px #0008}
+.login .logo{width:52px;height:52px;font-size:28px;border-radius:15px;margin:0 0 14px}
+.login h1{font-size:25px}
+h2{font-size:24px}
+@media(prefers-reduced-motion:reduce){#dr{transition:none}}
+</style></head><body>
+<div id="app"></div><aside id="dr" aria-label="Item detail"></aside>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TREE={Audit:{"Tax Audit":["Proprietor","Company","Partnership Firm","HUF","BOI"],"Company Audit":["Private Limited Company","Public Limited Company","LLP"],"Bank Audit":["Statutory Audit","Concurrent Audit","Stock Audit"],"Government Audit":["Central Govt Department","State Govt Department","PSU / Autonomous Body"]},Accounting:{"Bookkeeping & Finalisation":["Proprietor","Company","Partnership Firm"],"GST & TDS Returns":["Proprietor","Company","Partnership Firm"]}};
+const FYS=["FY 2025-26","FY 2026-27"],SLABS=["Up to 1 Cr","1 Cr to 10 Cr","Above 10 Cr"],STAT=["Pending","In Progress","Document Received","Verified","Not Applicable"],USERS=["Senior CA - Amit","Article Assistant - Rahul","Audit Manager - Neha"];
+// C:[act,section,detail,due,mandatory] D:[name,source,action,note] S:[title,standard,format] R:[name,type,portal,template]
+const KB={
+tax:{C:[["Income Tax Act, 1961","Sec 44AB","Audit applicability aur limit verify karein (turnover / receipts)","30 Sep","Yes"],["ICDS","ICDS I–X","Income computation standards ka palan check karein","30 Sep","Yes"],["Income Tax Act","TDS / TCS","TDS/TCS ki deduction aur timely deposit verify karein","7th of next month","Yes"],["Income Tax Act","Sec 40A(3)","Cash payments ₹10,000 limit se upar to nahi","30 Sep","Yes"],["Income Tax Act","Sec 269SS / 269T","Loan / deposit cash mein to nahi liye ya lautaye","30 Sep","Yes"],["Income Tax Act","Sec 43B(h)","MSME payments 45 din ke andar hue ya nahi","30 Sep","Yes"]],
+D:[["Books of Accounts, Trial Balance, Ledgers","Client ka Tally / Accounting Software","Collect","Closing balances aur ledgers match karein"],["Bank Statements & Loan Sanction Letters","Client / Bank Portal","Verify","Loan balance bank confirmation se match karein"],["Form 26AS, AIS, TIS","Income Tax e-Filing Portal","Reconcile","Books ke receipts / TDS credit se match karein"],["GSTR-1, GSTR-3B, GSTR-2B, Annual Return","GST Portal","Reconcile","Books ke sales figure ko GSTR-1 aur 3B se match karein"],["TDS Returns (24Q, 26Q) & Challans","TRACES Portal","Verify","Challan aur return ke amounts check karein"],["Partnership Deed","Client","Collect","Sirf firm ke case mein; partners ka remuneration / interest check karein","Partnership Firm"]],
+S:[["Method of accounting (Cash / Mercantile) aur change","ICDS / Form 3CD","Old vs new method ka effect likhein"],["Closing stock valuation method","ICDS II","Method + consistency note"],["Related party transactions","Sec 40A(2)(b)","Party, nature, amount, arm's length"],["Disallowed expenses aur prior period items","Form 3CD","Clause-wise table"]],
+R:[["Pichle saal ki Tax Audit Report","To Be Checked","—","Prev_Year_3CD.pdf"],["GST vs Books Reconciliation","To Be Checked","GST Portal","GST_Recon.xlsx"],["Form 3CB (Audit Report)","To Be Generated","Income Tax Portal","Form_3CB.docx"],["Form 3CD (Statement of Particulars)","To Be Generated","Income Tax Portal","Form_3CD_Checklist.docx"],["Audited Balance Sheet & P&L","To Be Generated","Income Tax Portal","BS_PL.xlsx"]]},
+co:{C:[["Companies Act, 2013","Sec 139–148","Auditor appointment, rotation, powers aur duties","AGM date","Yes"],["Accounting Standards","AS / Ind AS","Applicable framework ka palan","—","Yes"],["Companies Act, 2013","Schedule III","Financial statements ka mandatory format","—","Yes"],["CARO 2020","Para 3(i)–(xxi)","Applicability check; applicable ho to report","With audit report","No"],["Labour & Tax laws","PF, ESI, GST, TDS, PT","Statutory dues ki regular payment verify karein","Monthly","Yes"]],
+D:[["MOA, AOA, Certificate of Incorporation","MCA Portal / Client","Collect","Object clause aur authorised capital check karein"],["Board Meeting & AGM Minutes, Statutory Registers","Company Secretary / Client","Verify","Approvals aur related party entries match karein"],["Fixed Asset Register & Physical Verification Sheet","Client Accounts Team","Verify","Register ko ledger se reconcile karein"],["Pichle saal ke Form AOC-4 aur MGT-7","MCA Portal","Collect","Opening balances match karein"],["Direct Balance Confirmations","Banks, Debtors, Creditors","Reconcile","Confirmation vs books difference list banayein"]],
+S:[["Promoters ka Shareholding pattern","Schedule III","Promoter-wise shares aur %"],["Trade Receivables / Payables Ageing","Schedule III","<6m, 6m–1y, 1–2y, 2–3y, >3y"],["Key Analytical Ratios","Schedule III","Current ratio, Debt-Equity, etc. + 25% variance reason"],["Related Party Disclosures & Contingent Liabilities","AS-18 / AS-29","Party list, transactions, balances"]],
+R:[["Internal Audit Report","To Be Checked","—","IA_Report.pdf"],["Management Representation Letter (MRL)","To Be Checked","—","MRL.docx"],["Independent Auditor's Report","To Be Generated","MCA V3","Auditor_Report.docx"],["CARO 2020 Report","To Be Generated","MCA V3","CARO_2020.docx"],["IFC Report (if applicable)","To Be Generated","MCA V3","IFC_Report.docx"],["Audited Financial Statements","To Be Generated","MCA V3","AFS.xlsx"]]},
+bank:{C:[["Banking Regulation Act, 1949","Relevant sections","Branch ke accounts ka compliance","—","Yes"],["RBI Master Circulars","IRAC Norms","Income recognition, asset classification, provisioning","Quarter / Year end","Yes"],["RBI Norms","NPA — 90 days overdue","NPA identification sahi hai ya nahi","Quarter / Year end","Yes"],["KYC / AML","RBI guidelines","Account opening aur monitoring check karein","—","Yes"]],
+D:[["Trial Balance & GLB","Bank CBS (Finacle / BaNCS)","Collect","TB ko financial statements se match karein"],["NPA List, SMA, Overdue Reports","Bank CBS","Verify","90-day overdue accounts ka classification check karein"],["Loan Files, Sanction Letters, Property Valuation, Stock Audit Reports","Branch Credit Dept","Verify","Security aur sanction terms check karein"],["Pichle saal ki LFAR & Concurrent Audit Reports","Branch Manager","Collect","Pending observations follow-up karein"]],
+S:[["Advances ka classification","RBI IRAC","Standard / Sub-standard / Doubtful / Loss"],["NPA movement aur Restructured advances","RBI IRAC","Opening, additions, recoveries, closing"],["Contingent Liabilities","Schedule 12","Bank Guarantees aur Letters of Credit"]],
+R:[["Concurrent Audit Reports","To Be Checked","—","Conc_Audit.pdf"],["RBI Inspection Reports","To Be Checked","—","RBI_Insp.pdf"],["Stock Audit Reports","To Be Checked","—","Stock_Audit.pdf"],["Main Statutory Branch Audit Report","To Be Generated","Bank Head Office","SBAR.docx"],["LFAR (Long Form Audit Report)","To Be Generated","Bank Head Office","LFAR.docx"],["Tax Audit Report (Form 3CA/3CD)","To Be Generated","Income Tax Portal","Form_3CD.docx"],["MOC (Memorandum of Changes)","To Be Generated","Bank Head Office","MOC.docx"],["Ghosh & Jilani Committee Certificates","To Be Generated","Bank Head Office","GJ_Cert.docx"]]},
+gen:{C:[["Applicable Act / Circular","Admin se set karein","Is combination ke liye rules abhi Admin Panel se add hone baaki hain","—","No"]],D:[["Trial Balance & Ledgers","Client","Collect","Basic starting document"]],S:[["Applicable disclosures","—","Admin Panel se add karein"]],R:[["Final Audit / Compliance Report","To Be Generated","—","Report.docx"]]}};
+const TABS=[["C","Compliances"],["D","Documents & Source"],["S","Disclosures"],["R","Reports"]];
+function kbFor(t){const k=t.cat=="Tax Audit"?"tax":t.cat=="Company Audit"?"co":(t.cat=="Bank Audit"&&t.sub=="Statutory Audit")?"bank":"gen";return k}
+function itemsFor(t){const b=KB[kbFor(t)],o={C:[],D:[],S:[],R:[]};
+ for(const k in o){b[k].forEach((r,i)=>{if(k=="D"&&r[4]&&r[4]!=t.sub)return;o[k].push({id:k+i,r})});
+  S.custom.filter(c=>c.tab==k&&c.cat==t.cat).forEach(c=>o[k].push({id:c.id,r:c.r,custom:1}))}
+ return o}
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=()=>{try{localStorage.setItem("caapp",JSON.stringify({tasks:S.tasks,custom:S.custom}))}catch(e){}};
+const saved=ld("caapp",{});
+const S={user:null,view:"login",fy:FYS[1],tasks:saved.tasks||[],custom:saved.custom||[],sel:{},cur:null,tab:"C",q:"",fs:"All"};
+const now=()=>new Date().toISOString().slice(0,16).replace("T"," ");
+const stOf=(t,id)=>t.items[id]||(t.items[id]={status:"Pending",to:"",remarks:"",file:"",log:[]});
+function prog(t){const a=itemsFor(t),all=[].concat(...Object.values(a));if(!all.length)return 0;return Math.round(all.filter(x=>["Verified","Not Applicable"].includes(stOf(t,x.id).status)).length*100/all.length)}
+function go(v){S.view=v;render();window.scrollTo(0,0)}
+function render(){closeDr();const a=$("#app");
+ if(S.view=="login"){a.innerHTML=`<div class="card login"><i class="logo">₹</i><h1>CA Compliance Assistant</h1><p style="color:var(--mu)">Login karke audit ya accounting task select karein.</p><label>Email / Mobile</label><input id="em" value="ca@firm.in"><label>Password</label><input id="pw" type="password" value="demo123"><label>Role</label><select id="ro"><option>CA / Staff</option><option>Admin</option></select><p style="margin:16px 0 8px"><button class="btn" style="width:100%" onclick="login()">Login</button></p><small style="color:var(--mu)">Demo mode: koi bhi credentials chalenge. Data sirf is browser mein save hota hai.</small></div>`;return}
+ const adm=S.user.role=="Admin";
+ a.innerHTML=`<header><b><i class="logo">₹</i>CA Compliance Assistant</b><nav><button class="${S.view=="dash"?"on":""}" onclick="go('dash')">Dashboard</button><button class="${S.view=="sel"?"on":""}" onclick="go('sel')">New task</button>${adm?`<button class="${S.view=="admin"?"on":""}" onclick="go('admin')">Admin panel</button>`:""}</nav><select aria-label="Financial year" style="width:auto;background:#ffffff18;color:#fff;border-color:#ffffff40" onchange="S.fy=this.value">${FYS.map(f=>`<option ${f==S.fy?"selected":""}>${f}</option>`).join("")}</select><span>${esc(S.user.role)}</span><button class="btn g" style="color:#fff;border-color:#ffffff50" onclick="S.user=null;go('login')">Logout</button></header><main id="m"></main>`;
+ ({dash,sel,work,admin})[S.view]();}
+function login(){S.user={role:$("#ro").value=="Admin"?"Admin":"CA / Staff"};go("dash")}
+function dash(){const T=S.tasks;let pd=0,due=0,done=0;T.forEach(t=>{const a=itemsFor(t);a.D.forEach(x=>{if(stOf(t,x.id).status=="Pending")pd++});a.C.forEach(x=>{if(x.r[3]!="—"&&stOf(t,x.id).status!="Verified")due++});if(prog(t)==100)done++});
+ $("#m").innerHTML=`<div class="hero"><div><h2>Namaste, CA sahab</h2><p>${S.fy} ke saare audits aur compliances ek jagah.</p></div><button class="btn" onclick="go('sel')">+ Start new compliance / audit</button></div>
+ <div class="kpis"><div class="card kpi"><b>${T.length-done}</b><small>Active audits / tasks</small></div><div class="card kpi"><b>${pd}</b><small>Pending documents</small></div><div class="card kpi"><b>${due}</b><small>Open items with due dates</small></div><div class="card kpi"><b>${done}</b><small>Completed</small></div></div>
+ <div class="card"><h3 style="margin-bottom:8px">Recent and ongoing tasks</h3>${T.length?`<div class="wrap"><table class="tbl"><tr><th>Client</th><th>Task</th><th>Progress</th><th>Assigned to</th><th></th></tr>${T.map((t,i)=>`<tr><td>${esc(t.client||"—")}<br><small style="color:var(--mu)">${t.fy}</small></td><td>${esc(t.cat)} – ${esc(t.sub)}</td><td><div class="bar"><i style="width:${prog(t)}%"></i></div>${prog(t)}%</td><td>${esc(t.to)}</td><td><button class="btn g" onclick="S.cur=${i};S.tab='C';go('work')">Resume</button></td></tr>`).join("")}</table></div>`:`<p style="color:var(--mu)">Abhi koi task nahi hai. "Start new compliance / audit" se pehla checklist banayein.</p>`}</div>`}
+function sel(){const s=S.sel,doms=Object.keys(TREE),cats=s.dom?Object.keys(TREE[s.dom]):[],subs=s.cat?TREE[s.dom][s.cat]:[];
+ const ch=(arr,k)=>`<div class="chips">${arr.map(x=>`<button class="chip ${s[k]==x?"on":""}" onclick="pick('${k}','${x}')">${x}</button>`).join("")}</div>`;
+ $("#m").innerHTML=`<div class="card" style="max-width:760px"><h2>Select task and entity</h2>
+ <label>1. Financial year</label><select id="fy">${FYS.map(f=>`<option ${f==S.fy?"selected":""}>${f}</option>`).join("")}</select>
+ <label>Client name (optional)</label><input id="cl" placeholder="ABC Traders" value="${esc(s.client||"")}" oninput="S.sel.client=this.value">
+ <label>2. Main domain</label>${ch(doms,"dom")}
+ ${cats.length?`<label>3. ${s.dom} category</label>${ch(cats,"cat")}`:""}
+ ${subs.length?`<label>4. Entity / sub-type</label>${ch(subs,"sub")}`:""}
+ ${s.sub?`<label>5. Turnover slab (optional)</label><select onchange="S.sel.slab=this.value"><option value="">Not set</option>${SLABS.map(x=>`<option ${s.slab==x?"selected":""}>${x}</option>`).join("")}</select>`:""}
+ <p style="margin-top:20px"><button class="btn" ${s.sub?"":"disabled style='opacity:.5'"} onclick="gen()">Generate checklist</button></p></div>`}
+function pick(k,v){const s=S.sel;s[k]=v;if(k=="dom"){delete s.cat;delete s.sub}if(k=="cat")delete s.sub;go("sel")}
+function gen(){const s=S.sel;S.fy=$("#fy").value;S.tasks.unshift({client:s.client||"",fy:S.fy,dom:s.dom,cat:s.cat,sub:s.sub,slab:s.slab||"",to:USERS[0],items:{}});S.sel={};sv();S.cur=0;S.tab="C";go("work")}
+function work(){const t=S.tasks[S.cur];if(!t){go("dash");return}const it=itemsFor(t);
+ const L=it[S.tab].filter(x=>(S.fs=="All"||stOf(t,x.id).status==S.fs)&&JSON.stringify(x.r).toLowerCase().includes(S.q.toLowerCase()));
+ $("#m").innerHTML=`<small style="color:var(--mu)">${t.dom} › ${esc(t.cat)} › ${esc(t.sub)} | ${t.fy}${t.slab?" | "+t.slab:""}${t.client?" | "+esc(t.client):""}</small>
+ <div class="row" style="margin-top:6px"><div style="flex:1;min-width:200px"><div class="bar"><i style="width:${prog(t)}%"></i></div><small>Progress ${prog(t)}%</small></div><span class="noprint row"><button class="btn g" onclick="copyCsv()">Copy as CSV</button><button class="btn g" onclick="window.print()">Print / PDF</button></span></div>
+ ${kbFor(t)=="gen"?`<p class="note" style="margin-top:12px">Is combination ke liye sirf basic starter items hain. Admin panel se aap iske compliances, documents aur reports add kar sakte hain.</p>`:""}
+ <div class="tabs noprint">${TABS.map(([k,n])=>`<button class="${S.tab==k?"on":""}" onclick="S.tab='${k}';work()">${n} (${it[k].length})</button>`).join("")}</div>
+ <div class="row noprint" style="margin-bottom:10px"><select style="width:auto" onchange="S.fs=this.value;work()"><option>All</option>${STAT.map(x=>`<option ${S.fs==x?"selected":""}>${x}</option>`).join("")}</select><input style="max-width:260px" placeholder="Search in list…" value="${esc(S.q)}" oninput="S.q=this.value;clearTimeout(window._q);window._q=setTimeout(work,300)"></div>
+ <div class="card wrap" style="padding:6px">${L.length?`<table class="tbl"><tr><th>#</th>${hdr()}<th>Status</th><th class="noprint"></th></tr>${L.map((x,i)=>`<tr><td>${i+1}</td>${row(x.r)}<td><select class="st ${stOf(t,x.id).status.split(" ")[0]}" onchange="setSt('${x.id}',this.value)">${STAT.map(s=>`<option ${s==stOf(t,x.id).status?"selected":""}>${s}</option>`).join("")}</select></td><td class="noprint"><button class="btn g" onclick="openDr('${x.id}')">View</button></td></tr>`).join("")}</table>`:`<p style="padding:12px;color:var(--mu)">Is filter par koi item nahi mila.</p>`}</div>`}
+function hdr(){return{C:"<th>Act / Section</th><th>Compliance detail</th><th>Due</th>",D:"<th>Document</th><th>Source</th><th>Action</th>",S:"<th>Disclosure</th><th>Standard</th><th>Format</th>",R:"<th>Report</th><th>Type</th><th>Portal</th>"}[S.tab]}
+function row(r){const m={C:`<td>${esc(r[0])}<br><span class="tag${r[4]=="Yes"?" m":""}">${esc(r[1])}</span></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td>`,D:`<td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>`,S:`<td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>`,R:`<td>${esc(r[0])}</td><td><span class="tag">${esc(r[1])}</span></td><td>${esc(r[2])}</td>`};return m[S.tab]}
+function setSt(id,v){const t=S.tasks[S.cur],e=stOf(t,id);e.log.unshift(`${now()} – Status: ${e.status} → ${v}`);e.status=v;sv();work()}
+function find(id){const t=S.tasks[S.cur];for(const k in itemsFor(t)){const x=itemsFor(t)[k].find(x=>x.id==id);if(x)return[t,k,x]}}
+function openDr(id){const[t,k,x]=find(id),e=stOf(t,id),r=x.r,ttl=k=="C"?r[1]+" ("+r[0]+")":r[0],note=k=="D"?r[3]:k=="C"?r[2]:k=="S"?r[2]:"Template: "+r[3];
+ $("#dr").innerHTML=`<div class="row"><h3 style="flex:1">${esc(ttl)}</h3><button class="btn g" onclick="closeDr()" aria-label="Close">Close</button></div>
+ <label>Status</label><select onchange="setSt('${id}',this.value);openDr('${id}')">${STAT.map(s=>`<option ${s==e.status?"selected":""}>${s}</option>`).join("")}</select>
+ <label>Guidance note</label><div class="note">${esc(note)}</div>
+ <label>Document upload (file name save hota hai)</label><input type="file" onchange="upl('${id}',this)">${e.file?`<small>Attached: ${esc(e.file)}</small>`:""}
+ <label>Assigned to</label><select onchange="asg('${id}',this.value)"><option value="">Unassigned</option>${USERS.map(u=>`<option ${u==e.to?"selected":""}>${u}</option>`).join("")}</select>
+ <label>Auditor remarks</label><textarea id="rm" rows="4">${esc(e.remarks)}</textarea><p><button class="btn" onclick="rem('${id}')">Save remark</button></p>
+ <label>Activity log</label>${e.log.length?e.log.map(l=>`<div class="log">${esc(l)}</div>`).join(""):`<small style="color:var(--mu)">Abhi koi activity nahi.</small>`}`;$("#dr").classList.add("open")}
+function closeDr(){$("#dr").classList.remove("open")}
+function upl(id,i){if(!i.files[0])return;const e=stOf(S.tasks[S.cur],id);e.file=i.files[0].name;e.log.unshift(`${now()} – File attached: ${e.file}`);sv();openDr(id)}
+function asg(id,v){const e=stOf(S.tasks[S.cur],id);e.to=v;e.log.unshift(`${now()} – Assigned to: ${v||"nobody"}`);sv();openDr(id)}
+function rem(id){const e=stOf(S.tasks[S.cur],id);e.remarks=$("#rm").value;e.log.unshift(`${now()} – Remark saved`);sv();openDr(id)}
+function copyCsv(){const t=S.tasks[S.cur],it=itemsFor(t);let o=["Tab,Item,Detail,Status,Assigned,Remarks"];for(const[k,n]of TABS)it[k].forEach(x=>{const e=stOf(t,x.id);o.push([n,x.r[0],x.r[2],e.status,e.to,e.remarks].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(","))});
+ try{navigator.clipboard.writeText(o.join("\n")).then(()=>alert("CSV copy ho gaya. Excel mein paste karein."))}catch(e){alert("Copy nahi ho paya.")}}
+function admin(){const cats=[].concat(...Object.values(TREE).map(o=>Object.keys(o)));
+ $("#m").innerHTML=`<h2>Admin master panel</h2><p style="color:var(--mu)">Naye circular ya rule aane par yahan se item add karein. Bina coding badle woh us category ke har checklist mein dikhega.</p>
+ <div class="card" style="max-width:640px"><label>Section</label><select id="at">${TABS.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select>
+ <label>Apply to category</label><select id="ac">${cats.map(c=>`<option>${c}</option>`).join("")}</select>
+ <label>Title / requirement</label><input id="a1"><label>Act / source / standard</label><input id="a2"><label>Detail / guidance</label><textarea id="a3" rows="3"></textarea>
+ <label>Due date rule / portal (optional)</label><input id="a4"><p><button class="btn" onclick="addC()">Add to master list</button></p></div>
+ <div class="card" style="margin-top:16px"><h3>Custom items (${S.custom.length})</h3>${S.custom.length?`<table class="tbl">${S.custom.map((c,i)=>`<tr><td>${esc(c.r[0])}</td><td>${esc(c.cat)} / ${TABS.find(t=>t[0]==c.tab)[1]}</td><td><button class="btn g" onclick="S.custom.splice(${i},1);sv();admin()">Delete</button></td></tr>`).join("")}</table>`:`<p style="color:var(--mu)">Abhi koi custom item nahi.</p>`}</div>
+ <div class="card" style="margin-top:16px"><h3>Users and roles</h3><p style="margin:6px 0 0">${USERS.join(" · ")} · Admin</p></div>`}
+function addC(){const t=$("#at").value,a=$("#a1").value.trim();if(!a){alert("Title likhna zaroori hai.");return}
+ const b=$("#a2").value,c=$("#a3").value,d=$("#a4").value||"—";
+ const r=t=="C"?[b||"Custom",b||"Custom",c||a,d,"No"]:t=="D"?[a,b,"Collect",c]:t=="S"?[a,b,c]:[a,"To Be Generated",d,c];if(t=="C")r[0]=a;
+ S.custom.push({id:"x"+Date.now(),tab:t,cat:$("#ac").value,r});sv();admin()}
+render();
+</script></body></html>
